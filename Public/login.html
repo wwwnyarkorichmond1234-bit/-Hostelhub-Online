@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -21,7 +22,6 @@
     <nav>
         <a href="index.html">Home</a>
         <a href="register.html">Register</a>
-        <a href="manager-login.html">Manager</a>
     </nav>
 
 </header>
@@ -101,9 +101,6 @@ loginForm.addEventListener("submit", async function(event) {
 
     event.preventDefault();
 
-
-    /* Get the values */
-
     const email = document
         .getElementById("email")
         .value
@@ -114,13 +111,7 @@ loginForm.addEventListener("submit", async function(event) {
         .getElementById("password")
         .value;
 
-
-    /* Clear old message */
-
     message.textContent = "";
-
-
-    /* Prevent empty fields */
 
     if (!email || !password) {
 
@@ -130,9 +121,6 @@ loginForm.addEventListener("submit", async function(event) {
         return;
 
     }
-
-
-    /* Disable button while logging in */
 
     loginButton.disabled = true;
     loginButton.textContent = "Logging in...";
@@ -149,10 +137,8 @@ loginForm.addEventListener("submit", async function(event) {
             },
 
             body: JSON.stringify({
-
                 email: email,
                 password: password
-
             })
 
         });
@@ -161,13 +147,9 @@ loginForm.addEventListener("submit", async function(event) {
         const result = await response.json();
 
 
-        /* Show server message */
-
         message.textContent =
             result.message || "Login failed.";
 
-
-        /* Login successful */
 
         if (result.success) {
 
@@ -200,8 +182,6 @@ loginForm.addEventListener("submit", async function(event) {
 
     }
 
-
-    /* Enable button again */
 
     loginButton.disabled = false;
     loginButton.textContent = "Login";
