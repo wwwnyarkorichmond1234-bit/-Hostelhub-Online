@@ -12,159 +12,203 @@
 
 <body>
 
-    <header>
+<header>
 
-        <div class="logo">
-            HostelHub
-        </div>
+    <div class="logo">
+        HostelHub
+    </div>
 
-        <nav>
-            <a href="index.html">Home</a>
-            <a href="register.html">Register</a>
-            <a href="manager-login.html">Manager</a>
-        </nav>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="register.html">Register</a>
+        <a href="manager-login.html">Manager</a>
+    </nav>
 
-    </header>
-
-
-    <section class="hero">
-
-        <h1>Student Login</h1>
-
-        <p>
-            Login to manage your hostel booking.
-        </p>
+</header>
 
 
-        <form id="loginForm">
+<section class="hero">
 
-            <label>Email</label>
-            <br>
+    <h1>Student Login</h1>
 
-            <input
-                type="email"
-                id="email"
-                placeholder="Enter your email"
-                required
-            >
-
-            <br><br>
+    <p>
+        Login to manage your hostel booking.
+    </p>
 
 
-            <label>Password</label>
-            <br>
+    <form id="loginForm">
 
-            <input
-                type="password"
-                id="password"
-                placeholder="Enter your password"
-                required
-            >
+        <label for="email">Email</label>
+        <br>
 
-            <br><br>
+        <input
+            type="email"
+            id="email"
+            placeholder="Enter your email"
+            required
+        >
 
-
-            <button
-                type="submit"
-                class="btn">
-
-                Login
-
-            </button>
-
-        </form>
+        <br><br>
 
 
-        <p id="message"></p>
+        <label for="password">Password</label>
+        <br>
+
+        <input
+            type="password"
+            id="password"
+            placeholder="Enter your password"
+            required
+        >
+
+        <br><br>
 
 
-        <p>
-            Don't have an account?
+        <button
+            type="submit"
+            class="btn"
+            id="loginButton">
 
-            <a href="register.html">
-                Register here
-            </a>
-        </p>
+            Login
 
-    </section>
+        </button>
 
-
-    <script>
-
-        const loginForm =
-            document.getElementById("loginForm");
+    </form>
 
 
-        loginForm.addEventListener(
-            "submit",
-            async function(event) {
-
-                event.preventDefault();
+    <p id="message"></p>
 
 
-                const email =
-                    document.getElementById("email").value;
+    <p>
+        Don't have an account?
 
-                const password =
-                    document.getElementById("password").value;
+        <a href="register.html">
+            Register here
+        </a>
+    </p>
 
-
-                const response =
-                    await fetch("/api/login", {
-
-                        method: "POST",
-
-                        headers: {
-                            "Content-Type":
-                                "application/json"
-                        },
-
-                        body: JSON.stringify({
-
-                            email: email,
-
-                            password: password
-
-                        })
-
-                    });
+</section>
 
 
-                const result =
-                    await response.json();
+<script>
+
+const loginForm = document.getElementById("loginForm");
+const message = document.getElementById("message");
+const loginButton = document.getElementById("loginButton");
 
 
-                document.getElementById(
-                    "message"
-                ).textContent =
-                    result.message;
+loginForm.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
 
 
-                if (result.success) {
+    /* Get the values */
 
-                    /*
-                     Save the student's
-                     information in the browser.
-                    */
+    const email = document
+        .getElementById("email")
+        .value
+        .trim()
+        .toLowerCase();
 
-                    localStorage.setItem(
-                        "student",
-                        JSON.stringify(result.student)
-                    );
+    const password = document
+        .getElementById("password")
+        .value;
 
 
-                    setTimeout(function() {
+    /* Clear old message */
 
-                        window.location.href =
-                            "student-dashboard.html";
+    message.textContent = "";
 
-                    }, 500);
 
-                }
+    /* Prevent empty fields */
 
-            });
+    if (!email || !password) {
 
-    </script>
+        message.textContent =
+            "Please enter your email and password.";
+
+        return;
+
+    }
+
+
+    /* Disable button while logging in */
+
+    loginButton.disabled = true;
+    loginButton.textContent = "Logging in...";
+
+
+    try {
+
+        const response = await fetch("/api/login", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+
+                email: email,
+                password: password
+
+            })
+
+        });
+
+
+        const result = await response.json();
+
+
+        /* Show server message */
+
+        message.textContent =
+            result.message || "Login failed.";
+
+
+        /* Login successful */
+
+        if (result.success) {
+
+            localStorage.setItem(
+                "student",
+                JSON.stringify(result.student)
+            );
+
+
+            message.textContent =
+                "Login successful! Redirecting...";
+
+
+            setTimeout(function() {
+
+                window.location.href =
+                    "student-dashboard.html";
+
+            }, 500);
+
+        }
+
+
+    } catch (error) {
+
+        console.error("Login error:", error);
+
+        message.textContent =
+            "Unable to connect to the server.";
+
+    }
+
+
+    /* Enable button again */
+
+    loginButton.disabled = false;
+    loginButton.textContent = "Login";
+
+});
+
+</script>
 
 </body>
 
