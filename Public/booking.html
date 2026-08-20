@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Book Hostel - HostelHub</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <header>
+
+        <div class="logo">
+            HostelHub
+        </div>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="hostels.html">Hostels</a>
+            <a href="student-dashboard.html">Dashboard</a>
+        </nav>
+
+    </header>
+
+
+    <section class="hero">
+
+        <h1>Book Your Hostel</h1>
+
+        <p>
+            Select your hostel and room.
+        </p>
+
+
+        <form id="bookingForm">
+
+            <label>
+                Select Hostel
+            </label>
+
+            <br>
+
+            <select id="hostel" required>
+
+                <option value="">
+                    -- Select Hostel --
+                </option>
+
+            </select>
+
+            <br><br>
+
+
+            <label>
+                Select Room
+            </label>
+
+            <br>
+
+            <select id="room" required>
+
+                <option value="">
+                    -- Select Room --
+                </option>
+
+            </select>
+
+            <br><br>
+
+
+            <button
+                type="submit"
+                class="btn">
+
+                Submit Booking
+
+            </button>
+
+        </form>
+
+
+        <p id="message"></p>
+
+    </section>
+
+
+    <script>
+
+        const student =
+            JSON.parse(
+                localStorage.getItem("student")
+            );
+
+
+        /*
+            Make sure the student
+            is logged in.
+        */
+
+        if (!student) {
+
+            alert(
+                "Please login before booking."
+            );
+
+            window.location.href =
+                "login.html";
+
+        }
+
+
+        const hostelSelect =
+            document.getElementById(
+                "hostel"
+            );
+
+        const roomSelect =
+            document.getElementById(
+                "room"
+            );
+
+
+        /*
+            Load hostels
+        */
+
+        async function loadHostels() {
+
+            const response =
+                await fetch("/api/hostels");
+
+            const result =
+                await response.json();
+
+
+            result.hostels.forEach(
+                function(hostel) {
+
+                    const option =
+                        document.createElement(
+                            "option"
+                        );
+
+                    option.value =
+                        hostel.id;
+
+                    option.textContent =
+                        hostel.name +
+                        " - GH₵" +
+                        hostel.price;
+
+                    hostelSelect.appendChild(
+                        option
+                    );
+
+                }
+            );
+
+        }
+
+
+        /*
+            Load rooms when
+            hostel is selected.
+        */
+
+        hostelSelect.addEventListener(
+            "change",
+            async function() {
+
+                const hostelId =
+                    hostelSelect.value;
+
+
+                roomSelect.innerHTML = `
+
+                    <option value="">
+                        -- Select Room --
+                    </option>
+
+                `;
+
+
+                if (!hostelId) {
+                    return;
+                }
+
+
+                const response =
+                    await fetch(
+                        "/api/hostels/" +
+                        hostelId +
+                        "/rooms"
+                    );
+
+
+                const result =
+                    await response.json();
+
+
+                result.rooms.forEach(
+                    function(room) {
+
+                        if (
+                            room.occupied <
+                            room.capacity
+                        ) {
+
+                            const option =
+                                document.createElement(
+                                    "option"
+                                );
+
+                            option.value =
+                                room.id;
+
+                            option.textContent =
+                                "Room " +
+                                room.room_number +
+                                " - " +
+                                (
+                                    room.capacity -
+                                    room.occupied
+                                ) +
+                                " space(s) available";
+
+                            roomSelect.appendChild(
+                                option
+                            );
+
+                        }
+
+                    }
+                );
+
+            }
+        );
+
+
+        /*
+            Submit booking
+        */
+
+        document
+            .getElementById("bookingForm")
+            .addEventListener(
+                "submit",
+                async function(event) {
+
+                    event.preventDefault();
+
+
+                    const hostelId =
+                        hostelSelect.value;
+
+                    const roomId =
+                        roomSelect.value;
+
+
+                    const response =
+                        await fetch(
+                            "/api/bookings",
+                            {
+
+                                method: "POST",
+
+                                headers: {
+                                    "Content-Type":
+                                        "application/json"
+                                },
+
+                                body: JSON.stringify({
+
+                                    studentId:
+                                        student.id,
+
+                                    hostelId:
+                                        hostelId,
+
+                                    roomId:
+                                        roomId
+
+                                })
+
+                            }
+                        );
+
+
+                    const result =
+                        await response.json();
+
+
+                    document.getElementById(
+                        "message"
+                    ).textContent =
+                        result.message;
+
+
+                    if (result.success) {
+
+                        setTimeout(
+                            function() {
+
+                                window.location.href =
+                                    "student-dashboard.html";
+
+                            },
+                            1000
+                        );
+
+                    }
+
+                }
+            );
+
+
+        loadHostels();
+
+    </script>
+
+</body>
+
+</html>

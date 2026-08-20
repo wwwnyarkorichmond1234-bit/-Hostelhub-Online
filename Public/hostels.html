@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Available Hostels - HostelHub</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <header>
+
+        <div class="logo">
+            HostelHub
+        </div>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="hostels.html">Hostels</a>
+            <a href="login.html">Login</a>
+        </nav>
+
+    </header>
+
+
+    <section class="hero">
+
+        <h1>Available Student Hostels</h1>
+
+        <p>
+            Choose a hostel that suits you.
+        </p>
+
+
+        <!-- Hostels will appear here -->
+
+        <div id="hostelList">
+
+            <p>Loading hostels...</p>
+
+        </div>
+
+    </section>
+
+
+    <script>
+
+        async function loadHostels() {
+
+            try {
+
+                const response =
+                    await fetch("/api/hostels");
+
+                const result =
+                    await response.json();
+
+
+                const hostelList =
+                    document.getElementById(
+                        "hostelList"
+                    );
+
+
+                if (!result.success ||
+                    result.hostels.length === 0) {
+
+                    hostelList.innerHTML =
+                        "<p>No hostels available yet.</p>";
+
+                    return;
+                }
+
+
+                hostelList.innerHTML = "";
+
+
+                result.hostels.forEach(function(hostel) {
+
+                    const hostelDiv =
+                        document.createElement("div");
+
+
+                    hostelDiv.innerHTML = `
+
+                        <h2>
+                            ${hostel.name}
+                        </h2>
+
+                        <p>
+                            📍 ${hostel.location}
+                        </p>
+
+                        <p>
+                            ${hostel.description || ""}
+                        </p>
+
+                        <p>
+                            Price:
+                            GH₵${hostel.price}
+                        </p>
+
+                        <a
+                            href="booking.html?hostel=${hostel.id}"
+                            class="btn">
+
+                            Book This Hostel
+
+                        </a>
+
+                        <hr>
+
+                    `;
+
+
+                    hostelList.appendChild(
+                        hostelDiv
+                    );
+
+                });
+
+            }
+
+            catch (error) {
+
+                document.getElementById(
+                    "hostelList"
+                ).innerHTML =
+                    "<p>Unable to load hostels.</p>";
+
+            }
+
+        }
+
+
+        loadHostels();
+
+    </script>
+
+</body>
+
+</html>

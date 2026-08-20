@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Student Dashboard - HostelHub</title>
+
+    <link rel="stylesheet"
+          href="css/style.css">
+
+    <style>
+        /* ===== STUDENT DASHBOARD ===== */
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f4f7f6;
+            color: #263238;
+        }
+
+        /* Header */
+        header {
+            background: #168c68;
+            color: white;
+            padding: 18px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.12);
+        }
+
+        .logo {
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        nav {
+            display: flex;
+            gap: 28px;
+            align-items: center;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        nav a:hover {
+            opacity: 0.75;
+        }
+
+        /* Main dashboard */
+        .dashboard {
+            max-width: 1000px;
+            margin: 55px auto;
+            padding: 0 25px;
+        }
+
+        .dashboard-title {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .dashboard-title h1 {
+            font-size: 42px;
+            margin-bottom: 10px;
+            color: #263238;
+        }
+
+        .dashboard-title p {
+            color: #718096;
+            font-size: 17px;
+        }
+
+        /* Booking section */
+        .booking-section h2 {
+            text-align: center;
+            color: #168c68;
+            margin-bottom: 25px;
+            font-size: 28px;
+        }
+
+        /* Booking card */
+        #booking {
+            background: white;
+            max-width: 700px;
+            margin: auto;
+            padding: 30px 35px;
+            border-radius: 18px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            border: 1px solid #e6ece9;
+        }
+
+        .booking-card {
+            display: grid;
+            gap: 18px;
+        }
+
+        .booking-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #edf1ef;
+        }
+
+        .booking-row:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .booking-label {
+            font-weight: bold;
+            color: #59656b;
+        }
+
+        .booking-value {
+            color: #263238;
+            text-align: right;
+        }
+
+        /* Status */
+        .status {
+            display: inline-block;
+            padding: 7px 15px;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: bold;
+            text-transform: capitalize;
+        }
+
+        .status-approved {
+            background: #d9f7e9;
+            color: #087443;
+        }
+
+        .status-pending {
+            background: #fff4d6;
+            color: #996800;
+        }
+
+        .status-rejected {
+            background: #ffe1e1;
+            color: #b42318;
+        }
+
+        /* Button */
+        .dashboard-actions {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .dashboard-btn {
+            display: inline-block;
+            background: #168c68;
+            color: white;
+            padding: 13px 26px;
+            border-radius: 9px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: 0.2s;
+            box-shadow: 0 5px 15px rgba(22,140,104,0.2);
+        }
+
+        .dashboard-btn:hover {
+            background: #117454;
+            transform: translateY(-2px);
+        }
+
+        /* Empty booking */
+        .empty-booking {
+            text-align: center;
+            color: #718096;
+            padding: 25px;
+        }
+
+        /* Error */
+        .error-message {
+            text-align: center;
+            color: #b42318;
+            padding: 20px;
+        }
+
+        /* Mobile */
+        @media (max-width: 700px) {
+
+            header {
+                padding: 16px 20px;
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            nav {
+                gap: 15px;
+            }
+
+            .dashboard {
+                margin-top: 35px;
+                padding: 0 15px;
+            }
+
+            .dashboard-title h1 {
+                font-size: 32px;
+            }
+
+            #booking {
+                padding: 25px 20px;
+            }
+
+            .booking-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 6px;
+            }
+
+            .booking-value {
+                text-align: left;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <!-- ===== HEADER ===== -->
+
+    <header>
+
+        <div class="logo">
+            HostelHub
+        </div>
+
+        <nav>
+
+            <a href="index.html">
+                Home
+            </a>
+
+            <a href="hostels.html">
+                Find Hostel
+            </a>
+
+            <a href="login.html">
+                Logout
+            </a>
+
+        </nav>
+
+    </header>
+
+
+    <!-- ===== DASHBOARD ===== -->
+
+    <main class="dashboard">
+
+        <div class="dashboard-title">
+
+            <h1>
+                Student Dashboard
+            </h1>
+
+            <p id="welcome">
+                Loading student information...
+            </p>
+
+        </div>
+
+
+        <section class="booking-section">
+
+            <h2>
+                My Hostel Booking
+            </h2>
+
+
+            <div id="booking">
+
+                <p class="empty-booking">
+                    Loading booking...
+                </p>
+
+            </div>
+
+
+            <div class="dashboard-actions">
+
+                <a href="hostels.html"
+                   class="dashboard-btn">
+
+                    + Book Another Hostel
+
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- ===== JAVASCRIPT ===== -->
+
+<script>
+    const student = JSON.parse(localStorage.getItem("student"));
+
+    if (!student) {
+        window.location.href = "login.html";
+    } else {
+
+        document.getElementById("welcome").textContent =
+            "Welcome back, " + student.name + "!";
+
+        async function loadBooking() {
+            const booking = document.getElementById("booking");
+
+            try {
+                const response = await fetch(
+                    "/api/student/bookings/" + student.id
+                );
+
+                const result = await response.json();
+
+                console.log("Booking result:", result);
+
+                if (!result.success || !result.booking) {
+                    booking.innerHTML = `
+                        <p>You have no hostel booking yet.</p>
+                    `;
+                    return;
+                }
+
+                booking.innerHTML = `
+                    <p>
+                        <strong>Student Name:</strong>
+                        ${result.booking.student_name}
+                    </p>
+
+                    <p>
+                        <strong>Hostel:</strong>
+                        ${result.booking.hostel_name}
+                    </p>
+
+                    <p>
+                        <strong>Room:</strong>
+                        ${result.booking.room_number}
+                    </p>
+
+                    <p>
+                        <strong>Booking Date:</strong>
+                        ${result.booking.booking_date}
+                    </p>
+
+                    <p>
+                        <strong>Status:</strong>
+                        <span class="status-approved">
+                            ${result.booking.status}
+                        </span>
+                    </p>
+                `;
+
+            } catch (error) {
+                console.error("Booking error:", error);
+
+                booking.innerHTML = `
+                    <p>Unable to load booking.</p>
+                `;
+            }
+        }
+
+        loadBooking();
+    }
+</script>

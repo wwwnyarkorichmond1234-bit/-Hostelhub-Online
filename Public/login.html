@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Login - HostelHub</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <header>
+
+        <div class="logo">
+            HostelHub
+        </div>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="register.html">Register</a>
+            <a href="manager-login.html">Manager</a>
+        </nav>
+
+    </header>
+
+
+    <section class="hero">
+
+        <h1>Student Login</h1>
+
+        <p>
+            Login to manage your hostel booking.
+        </p>
+
+
+        <form id="loginForm">
+
+            <label>Email</label>
+            <br>
+
+            <input
+                type="email"
+                id="email"
+                placeholder="Enter your email"
+                required
+            >
+
+            <br><br>
+
+
+            <label>Password</label>
+            <br>
+
+            <input
+                type="password"
+                id="password"
+                placeholder="Enter your password"
+                required
+            >
+
+            <br><br>
+
+
+            <button
+                type="submit"
+                class="btn">
+
+                Login
+
+            </button>
+
+        </form>
+
+
+        <p id="message"></p>
+
+
+        <p>
+            Don't have an account?
+
+            <a href="register.html">
+                Register here
+            </a>
+        </p>
+
+    </section>
+
+
+    <script>
+
+        const loginForm =
+            document.getElementById("loginForm");
+
+
+        loginForm.addEventListener(
+            "submit",
+            async function(event) {
+
+                event.preventDefault();
+
+
+                const email =
+                    document.getElementById("email").value;
+
+                const password =
+                    document.getElementById("password").value;
+
+
+                const response =
+                    await fetch("/api/login", {
+
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type":
+                                "application/json"
+                        },
+
+                        body: JSON.stringify({
+
+                            email: email,
+
+                            password: password
+
+                        })
+
+                    });
+
+
+                const result =
+                    await response.json();
+
+
+                document.getElementById(
+                    "message"
+                ).textContent =
+                    result.message;
+
+
+                if (result.success) {
+
+                    /*
+                     Save the student's
+                     information in the browser.
+                    */
+
+                    localStorage.setItem(
+                        "student",
+                        JSON.stringify(result.student)
+                    );
+
+
+                    setTimeout(function() {
+
+                        window.location.href =
+                            "student-dashboard.html";
+
+                    }, 500);
+
+                }
+
+            });
+
+    </script>
+
+</body>
+
+</html>
