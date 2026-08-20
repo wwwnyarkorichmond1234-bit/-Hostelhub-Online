@@ -5,14 +5,12 @@ const Database = require("better-sqlite3");
 
 const app = express();
 
-// Render provides PORT automatically.
-// When running on your laptop, it will use 3000.
 const PORT = process.env.PORT || 3000;
 
 
-// --------------------------------------------------
+// ==================================================
 // DATABASE
-// --------------------------------------------------
+// ==================================================
 
 const dbPath = path.join(__dirname, "hostelhub.db");
 const db = new Database(dbPath);
@@ -20,27 +18,29 @@ const db = new Database(dbPath);
 db.pragma("foreign_keys = ON");
 
 
-// --------------------------------------------------
+// ==================================================
 // FIND PUBLIC FOLDER
-// Works with both "public" and "Public"
-// --------------------------------------------------
+// ==================================================
 
 let publicDir;
 
-if (fs.existsSync(path.join(__dirname, "public"))) {
-    publicDir = path.join(__dirname, "public");
-} else if (fs.existsSync(path.join(__dirname, "Public"))) {
-    publicDir = path.join(__dirname, "Public");
+const lowerPublic = path.join(__dirname, "public");
+const upperPublic = path.join(__dirname, "Public");
+
+if (fs.existsSync(lowerPublic)) {
+    publicDir = lowerPublic;
+} else if (fs.existsSync(upperPublic)) {
+    publicDir = upperPublic;
 } else {
-    publicDir = path.join(__dirname, "public");
+    publicDir = lowerPublic;
 }
 
 console.log("Public folder:", publicDir);
 
 
-// --------------------------------------------------
+// ==================================================
 // DATABASE TABLES
-// --------------------------------------------------
+// ==================================================
 
 db.exec(`
     CREATE TABLE IF NOT EXISTS students (
@@ -65,6 +65,7 @@ db.exec(`
         room_number TEXT NOT NULL,
         capacity INTEGER NOT NULL,
         occupied INTEGER DEFAULT 0,
+
         FOREIGN KEY (hostel_id)
             REFERENCES hostels(id)
             ON DELETE CASCADE
@@ -90,9 +91,9 @@ db.exec(`
 `);
 
 
-// --------------------------------------------------
+// ==================================================
 // MIDDLEWARE
-// --------------------------------------------------
+// ==================================================
 
 app.use(express.json());
 
@@ -102,16 +103,103 @@ app.use(
     })
 );
 
-app.use(express.static(publicDir));
+
+// ==================================================
+// HOME PAGE
+// ==================================================
+
+// IMPORTANT:
+// Explicitly serve index.html.
+// This fixes "Cannot GET /index.html".
+
+app.get("/", (req, res) => {
+
+    const indexFile = path.join(
+        publicDir,
+        "index.html"
+    );
+
+    const capitalIndexFile = path.join(
+        publicDir,
+        "Index.html"
+    );
+
+    if (fs.existsSync(indexFile)) {
+
+        return res.sendFile(indexFile);
+
+    }
+
+    if (fs.existsSync(capitalIndexFile)) {
+
+        return res.sendFile(capitalIndexFile);
+
+    }
+
+    console.error(
+        "Homepage not found in:",
+        publicDir
+    );
+
+    return res.status(404).send(
+        "HostelHub homepage not found."
+    );
+});
 
 
-// --------------------------------------------------
+// ==================================================
+// /index.html
+// ==================================================
+
+// Explicitly handle this URL too.
+
+app.get("/index.html", (req, res) => {
+
+    const indexFile = path.join(
+        publicDir,
+        "index.html"
+    );
+
+    const capitalIndexFile = path.join(
+        publicDir,
+        "Index.html"
+    );
+
+    if (fs.existsSync(indexFile)) {
+
+        return res.sendFile(indexFile);
+
+    }
+
+    if (fs.existsSync(capitalIndexFile)) {
+
+        return res.sendFile(capitalIndexFile);
+
+    }
+
+    return res.status(404).send(
+        "HostelHub homepage not found."
+    );
+});
+
+
+// ==================================================
+// STATIC FILES
+// ==================================================
+
+app.use(
+    express.static(publicDir)
+);
+
+
+// ==================================================
 // ADD SAMPLE HOSTELS
-// Only adds them if database is empty.
-// --------------------------------------------------
+// ==================================================
 
 const hostelCount = db
-    .prepare("SELECT COUNT(*) AS count FROM hostels")
+    .prepare(
+        "SELECT COUNT(*) AS count FROM hostels"
+    )
     .get()
     .count;
 
@@ -130,8 +218,6 @@ if (hostelCount === 0) {
     `);
 
 
-    // HOSTEL 1
-
     const hostel1 = insertHostel.run(
         "Unity Hall Hostel",
         "Legon, Accra",
@@ -139,8 +225,6 @@ if (hostelCount === 0) {
         2500
     ).lastInsertRowid;
 
-
-    // HOSTEL 2
 
     const hostel2 = insertHostel.run(
         "Royal Student Lodge",
@@ -150,8 +234,6 @@ if (hostelCount === 0) {
     ).lastInsertRowid;
 
 
-    // HOSTEL 3
-
     const hostel3 = insertHostel.run(
         "Campus View Residence",
         "North Legon, Accra",
@@ -160,123 +242,36 @@ if (hostelCount === 0) {
     ).lastInsertRowid;
 
 
-    // ROOMS FOR HOSTEL 1
+    // HOSTEL 1 ROOMS
 
-    insertRoom.run(
-        hostel1,
-        "A101",
-        4,
-        2
+    insertRoom.run(hostel1, "A101", 4, 2);
+    insertRoom.run(hostel1, "A102", 4, 1);
+    insertRoom.run(hostel1, "A103", 2, 0);
+
+
+    // HOSTEL 2 ROOMS
+
+    insertRoom.run(hostel2, "B201", 4, 0);
+    insertRoom.run(hostel2, "B202", 4, 3);
+    insertRoom.run(hostel2, "B203", 2, 1);
+
+
+    // HOSTEL 3 ROOMS
+
+    insertRoom.run(hostel3, "C301", 4, 0);
+    insertRoom.run(hostel3, "C302", 2, 0);
+    insertRoom.run(hostel3, "C303", 4, 2);
+
+
+    console.log(
+        "Sample hostels and rooms added."
     );
-
-    insertRoom.run(
-        hostel1,
-        "A102",
-        4,
-        1
-    );
-
-    insertRoom.run(
-        hostel1,
-        "A103",
-        2,
-        0
-    );
-
-
-    // ROOMS FOR HOSTEL 2
-
-    insertRoom.run(
-        hostel2,
-        "B201",
-        4,
-        0
-    );
-
-    insertRoom.run(
-        hostel2,
-        "B202",
-        4,
-        3
-    );
-
-    insertRoom.run(
-        hostel2,
-        "B203",
-        2,
-        1
-    );
-
-
-    // ROOMS FOR HOSTEL 3
-
-    insertRoom.run(
-        hostel3,
-        "C301",
-        4,
-        0
-    );
-
-    insertRoom.run(
-        hostel3,
-        "C302",
-        2,
-        0
-    );
-
-    insertRoom.run(
-        hostel3,
-        "C303",
-        4,
-        2
-    );
-
-
-    console.log("Sample hostels and rooms added.");
 }
 
 
-// --------------------------------------------------
-// HOME PAGE
-// --------------------------------------------------
-
-app.get("/", (req, res) => {
-
-    const indexFile = path.join(
-        publicDir,
-        "index.html"
-    );
-
-    const capitalIndexFile = path.join(
-        publicDir,
-        "Index.html"
-    );
-
-
-    if (fs.existsSync(indexFile)) {
-
-        return res.sendFile(indexFile);
-
-    }
-
-
-    if (fs.existsSync(capitalIndexFile)) {
-
-        return res.sendFile(capitalIndexFile);
-
-    }
-
-
-    return res.status(404).send(
-        "HostelHub homepage not found."
-    );
-
-});
-
-
-// --------------------------------------------------
+// ==================================================
 // GET ALL HOSTELS
-// --------------------------------------------------
+// ==================================================
 
 app.get("/api/hostels", (req, res) => {
 
@@ -289,7 +284,6 @@ app.get("/api/hostels", (req, res) => {
                 ORDER BY id DESC
             `)
             .all();
-
 
         res.json({
             success: true,
@@ -306,69 +300,68 @@ app.get("/api/hostels", (req, res) => {
         });
 
     }
-
 });
 
 
-// --------------------------------------------------
-// GET ROOMS FOR A HOSTEL
-// --------------------------------------------------
+// ==================================================
+// GET ROOMS FOR HOSTEL
+// ==================================================
 
-app.get("/api/hostels/:id/rooms", (req, res) => {
+app.get(
+    "/api/hostels/:id/rooms",
+    (req, res) => {
 
-    try {
+        try {
 
-        const hostelId = Number(req.params.id);
+            const hostelId =
+                Number(req.params.id);
 
+            if (!Number.isInteger(hostelId)) {
 
-        if (!Number.isInteger(hostelId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid hostel ID."
+                });
 
-            return res.status(400).json({
+            }
+
+            const rooms = db
+                .prepare(`
+                    SELECT
+                        id,
+                        hostel_id,
+                        room_number,
+                        capacity,
+                        occupied,
+                        (capacity - occupied) AS available
+                    FROM rooms
+                    WHERE hostel_id = ?
+                    ORDER BY room_number
+                `)
+                .all(hostelId);
+
+            res.json({
+                success: true,
+                rooms: rooms
+            });
+
+        } catch (error) {
+
+            console.error(error);
+
+            res.status(500).json({
                 success: false,
-                message: "Invalid hostel ID."
+                message: "Could not load rooms."
             });
 
         }
-
-
-        const rooms = db
-            .prepare(`
-                SELECT
-                    id,
-                    hostel_id,
-                    room_number,
-                    capacity,
-                    occupied,
-                    (capacity - occupied) AS available
-                FROM rooms
-                WHERE hostel_id = ?
-                ORDER BY room_number
-            `)
-            .all(hostelId);
-
-
-        res.json({
-            success: true,
-            rooms: rooms
-        });
-
-    } catch (error) {
-
-        console.error(error);
-
-        res.status(500).json({
-            success: false,
-            message: "Could not load rooms."
-        });
-
     }
+);
 
-});
 
-
-// --------------------------------------------------
+// ==================================================
 // STUDENT REGISTRATION
-// --------------------------------------------------
+// ==================================================
 
 app.post("/api/register", (req, res) => {
 
@@ -380,7 +373,6 @@ app.post("/api/register", (req, res) => {
             phone,
             password
         } = req.body;
-
 
         if (
             !name ||
@@ -396,11 +388,16 @@ app.post("/api/register", (req, res) => {
 
         }
 
+        const cleanName =
+            String(name).trim();
 
-        const cleanName = String(name).trim();
-        const cleanEmail = String(email).trim().toLowerCase();
-        const cleanPhone = String(phone).trim();
+        const cleanEmail =
+            String(email)
+                .trim()
+                .toLowerCase();
 
+        const cleanPhone =
+            String(phone).trim();
 
         if (cleanEmail.length < 5) {
 
@@ -411,8 +408,7 @@ app.post("/api/register", (req, res) => {
 
         }
 
-
-        if (password.length < 4) {
+        if (String(password).length < 4) {
 
             return res.status(400).json({
                 success: false,
@@ -422,7 +418,6 @@ app.post("/api/register", (req, res) => {
 
         }
 
-
         const existingStudent = db
             .prepare(`
                 SELECT id
@@ -430,7 +425,6 @@ app.post("/api/register", (req, res) => {
                 WHERE email = ?
             `)
             .get(cleanEmail);
-
 
         if (existingStudent) {
 
@@ -440,7 +434,6 @@ app.post("/api/register", (req, res) => {
             });
 
         }
-
 
         const result = db
             .prepare(`
@@ -455,17 +448,10 @@ app.post("/api/register", (req, res) => {
                 password
             );
 
-
         res.json({
-
             success: true,
-
-            message:
-                "Registration successful.",
-
-            studentId:
-                result.lastInsertRowid
-
+            message: "Registration successful.",
+            studentId: result.lastInsertRowid
         });
 
     } catch (error) {
@@ -475,24 +461,18 @@ app.post("/api/register", (req, res) => {
             error
         );
 
-
         res.status(500).json({
-
             success: false,
-
-            message:
-                "Registration failed."
-
+            message: "Registration failed."
         });
 
     }
-
 });
 
 
-// --------------------------------------------------
+// ==================================================
 // STUDENT LOGIN
-// --------------------------------------------------
+// ==================================================
 
 app.post("/api/login", (req, res) => {
 
@@ -503,20 +483,15 @@ app.post("/api/login", (req, res) => {
             password
         } = req.body;
 
-
         if (!email || !password) {
 
             return res.status(400).json({
-
                 success: false,
-
                 message:
                     "Please enter email and password."
-
             });
 
         }
-
 
         const student = db
             .prepare(`
@@ -530,34 +505,26 @@ app.post("/api/login", (req, res) => {
                 AND password = ?
             `)
             .get(
-                String(email).trim().toLowerCase(),
+                String(email)
+                    .trim()
+                    .toLowerCase(),
                 password
             );
-
 
         if (!student) {
 
             return res.status(401).json({
-
                 success: false,
-
                 message:
                     "Invalid email or password."
-
             });
 
         }
 
-
         res.json({
-
             success: true,
-
-            message:
-                "Login successful.",
-
+            message: "Login successful.",
             student: student
-
         });
 
     } catch (error) {
@@ -567,24 +534,18 @@ app.post("/api/login", (req, res) => {
             error
         );
 
-
         res.status(500).json({
-
             success: false,
-
-            message:
-                "Login failed."
-
+            message: "Login failed."
         });
 
     }
-
 });
 
 
-// --------------------------------------------------
+// ==================================================
 // CREATE BOOKING
-// --------------------------------------------------
+// ==================================================
 
 app.post("/api/bookings", (req, res) => {
 
@@ -596,7 +557,6 @@ app.post("/api/bookings", (req, res) => {
             roomId
         } = req.body;
 
-
         if (
             !studentId ||
             !hostelId ||
@@ -604,18 +564,12 @@ app.post("/api/bookings", (req, res) => {
         ) {
 
             return res.status(400).json({
-
                 success: false,
-
                 message:
                     "Please select a hostel and room."
-
             });
 
         }
-
-
-        // Check student
 
         const student = db
             .prepare(`
@@ -625,22 +579,14 @@ app.post("/api/bookings", (req, res) => {
             `)
             .get(studentId);
 
-
         if (!student) {
 
             return res.status(404).json({
-
                 success: false,
-
-                message:
-                    "Student not found."
-
+                message: "Student not found."
             });
 
         }
-
-
-        // Check room
 
         const room = db
             .prepare(`
@@ -654,22 +600,14 @@ app.post("/api/bookings", (req, res) => {
             `)
             .get(roomId);
 
-
         if (!room) {
 
             return res.status(404).json({
-
                 success: false,
-
-                message:
-                    "Room not found."
-
+                message: "Room not found."
             });
 
         }
-
-
-        // Make sure room belongs to selected hostel
 
         if (
             Number(room.hostel_id) !==
@@ -677,34 +615,25 @@ app.post("/api/bookings", (req, res) => {
         ) {
 
             return res.status(400).json({
-
                 success: false,
-
                 message:
                     "Selected room does not belong to this hostel."
-
             });
 
         }
 
-
-        // Check availability
-
-        if (room.occupied >= room.capacity) {
+        if (
+            room.occupied >=
+            room.capacity
+        ) {
 
             return res.status(400).json({
-
                 success: false,
-
                 message:
                     "This room is already full."
-
             });
 
         }
-
-
-        // Check if student already has pending/approved booking
 
         const existingBooking = db
             .prepare(`
@@ -716,20 +645,15 @@ app.post("/api/bookings", (req, res) => {
             `)
             .get(studentId);
 
-
         if (existingBooking) {
 
             return res.status(400).json({
-
                 success: false,
-
                 message:
                     "You already have an active booking."
-
             });
 
         }
-
 
         const booking = db
             .prepare(`
@@ -743,17 +667,12 @@ app.post("/api/bookings", (req, res) => {
                 roomId
             );
 
-
         res.json({
-
             success: true,
-
             message:
                 "Booking submitted successfully.",
-
             bookingId:
                 booking.lastInsertRowid
-
         });
 
     } catch (error) {
@@ -763,24 +682,19 @@ app.post("/api/bookings", (req, res) => {
             error
         );
 
-
         res.status(500).json({
-
             success: false,
-
             message:
                 "Booking could not be submitted."
-
         });
 
     }
-
 });
 
 
-// --------------------------------------------------
+// ==================================================
 // STUDENT VIEW BOOKING
-// --------------------------------------------------
+// ==================================================
 
 app.get(
     "/api/student/bookings/:studentId",
@@ -801,37 +715,22 @@ app.get(
                         rooms.capacity,
                         bookings.booking_date,
                         bookings.status
-
                     FROM bookings
-
                     JOIN students
-                        ON bookings.student_id =
-                           students.id
-
+                        ON bookings.student_id = students.id
                     JOIN hostels
-                        ON bookings.hostel_id =
-                           hostels.id
-
+                        ON bookings.hostel_id = hostels.id
                     JOIN rooms
-                        ON bookings.room_id =
-                           rooms.id
-
+                        ON bookings.room_id = rooms.id
                     WHERE bookings.student_id = ?
-
                     ORDER BY bookings.id DESC
-
                     LIMIT 1
                 `)
                 .get(req.params.studentId);
 
-
             res.json({
-
                 success: true,
-
-                booking:
-                    booking || null
-
+                booking: booking || null
             });
 
         } catch (error) {
@@ -839,23 +738,19 @@ app.get(
             console.error(error);
 
             res.status(500).json({
-
                 success: false,
-
                 message:
                     "Could not load booking."
-
             });
 
         }
-
     }
 );
 
 
-// --------------------------------------------------
+// ==================================================
 // MANAGER VIEW ALL BOOKINGS
-// --------------------------------------------------
+// ==================================================
 
 app.get(
     "/api/manager/bookings",
@@ -875,33 +770,20 @@ app.get(
                         rooms.room_number,
                         bookings.booking_date,
                         bookings.status
-
                     FROM bookings
-
                     JOIN students
-                        ON bookings.student_id =
-                           students.id
-
+                        ON bookings.student_id = students.id
                     JOIN hostels
-                        ON bookings.hostel_id =
-                           hostels.id
-
+                        ON bookings.hostel_id = hostels.id
                     JOIN rooms
-                        ON bookings.room_id =
-                           rooms.id
-
+                        ON bookings.room_id = rooms.id
                     ORDER BY bookings.id DESC
                 `)
                 .all();
 
-
             res.json({
-
                 success: true,
-
-                bookings:
-                    bookings
-
+                bookings: bookings
             });
 
         } catch (error) {
@@ -909,23 +791,19 @@ app.get(
             console.error(error);
 
             res.status(500).json({
-
                 success: false,
-
                 message:
                     "Could not load bookings."
-
             });
 
         }
-
     }
 );
 
 
-// --------------------------------------------------
-// MANAGER APPROVE / REJECT BOOKING
-// --------------------------------------------------
+// ==================================================
+// MANAGER APPROVE / REJECT
+// ==================================================
 
 app.patch(
     "/api/manager/bookings/:id",
@@ -933,16 +811,10 @@ app.patch(
 
         try {
 
-            const {
-                status
-            } = req.body;
-
+            const { status } = req.body;
 
             const bookingId =
                 Number(req.params.id);
-
-
-            // Validate status
 
             if (
                 status !== "Approved" &&
@@ -950,18 +822,11 @@ app.patch(
             ) {
 
                 return res.status(400).json({
-
                     success: false,
-
-                    message:
-                        "Invalid status."
-
+                    message: "Invalid status."
                 });
 
             }
-
-
-            // Find booking
 
             const booking = db
                 .prepare(`
@@ -975,40 +840,27 @@ app.patch(
                 `)
                 .get(bookingId);
 
-
             if (!booking) {
 
                 return res.status(404).json({
-
                     success: false,
-
                     message:
                         "Booking not found."
-
                 });
 
             }
-
-
-            // If already has requested status
 
             if (
                 booking.status === status
             ) {
 
                 return res.json({
-
                     success: true,
-
                     message:
                         `Booking is already ${status.toLowerCase()}.`
-
                 });
 
             }
-
-
-            // APPROVE BOOKING
 
             if (status === "Approved") {
 
@@ -1022,20 +874,15 @@ app.patch(
                     `)
                     .get(booking.room_id);
 
-
                 if (!room) {
 
                     return res.status(404).json({
-
                         success: false,
-
                         message:
                             "Room not found."
-
                     });
 
                 }
-
 
                 if (
                     room.occupied >=
@@ -1043,16 +890,12 @@ app.patch(
                 ) {
 
                     return res.status(400).json({
-
                         success: false,
-
                         message:
                             "Cannot approve. Room is full."
-
                     });
 
                 }
-
 
                 const approveBooking =
                     db.transaction(() => {
@@ -1063,7 +906,6 @@ app.patch(
                             WHERE id = ?
                         `).run(bookingId);
 
-
                         db.prepare(`
                             UPDATE rooms
                             SET occupied = occupied + 1
@@ -1072,15 +914,9 @@ app.patch(
 
                     });
 
-
                 approveBooking();
 
-            }
-
-
-            // REJECT BOOKING
-
-            else {
+            } else {
 
                 db.prepare(`
                     UPDATE bookings
@@ -1090,14 +926,10 @@ app.patch(
 
             }
 
-
             res.json({
-
                 success: true,
-
                 message:
                     `Booking ${status.toLowerCase()} successfully.`
-
             });
 
         } catch (error) {
@@ -1107,67 +939,57 @@ app.patch(
                 error
             );
 
-
             res.status(500).json({
-
                 success: false,
-
                 message:
                     "Booking could not be updated."
-
             });
 
         }
+    }
+);
+
+
+// ==================================================
+// API 404
+// ==================================================
+
+app.use("/api", (req, res) => {
+
+    res.status(404).json({
+        success: false,
+        message:
+            "API endpoint not found."
+    });
+
+});
+
+
+// ==================================================
+// ERROR HANDLER
+// ==================================================
+
+app.use(
+    (error, req, res, next) => {
+
+        console.error(
+            "Server error:",
+            error
+        );
+
+        res.status(500).json({
+            success: false,
+            message:
+                "Something went wrong on the server."
+        });
 
     }
 );
 
 
-// --------------------------------------------------
-// 404 API HANDLER
-// --------------------------------------------------
-
-app.use("/api", (req, res) => {
-
-    res.status(404).json({
-
-        success: false,
-
-        message:
-            "API endpoint not found."
-
-    });
-
-});
-
-
-// --------------------------------------------------
-// ERROR HANDLER
-// --------------------------------------------------
-
-app.use((error, req, res, next) => {
-
-    console.error(
-        "Server error:",
-        error
-    );
-
-
-    res.status(500).json({
-
-        success: false,
-
-        message:
-            "Something went wrong on the server."
-
-    });
-
-});
-
-
-// --------------------------------------------------
+// ==================================================
 // START SERVER
-// --------------------------------------------------
+// ==================================================
 
 app.listen(
     PORT,
